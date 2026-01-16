@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+:root {
+    --f1-red: #e10600;
+    --f1-black: #15151e;
+}
+
+body {
+    margin: 0;
+    font-family: 'Orbitron', 'Formula1', sans-serif;
+    overflow-x: hidden;
+    background-color: var(--f1-black);
+}
+
+.f1-text-gradient {
+    background: linear-gradient(to bottom, #ffffff, #888888);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.red-glow {
+    text-shadow: 0 0 10px rgba(225, 6, 0, 0.5);
+}
+
+canvas {
+    display: block;
+}
