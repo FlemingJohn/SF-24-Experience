@@ -11,42 +11,65 @@ const TelemetryHUD = ({ scrollParams }) => {
     const drs = progress > 0.8 ? 'OPEN' : 'CLOSED';
 
     return (
-        <div className="fixed top-24 right-5 md:top-10 md:right-10 z-40 bg-black/80 backdrop-blur-md border border-gray-800 p-4 rounded-lg font-mono text-xs md:text-sm text-[#e10600] w-[180px]">
-            <div className="flex justify-between items-center border-b border-gray-700 pb-2 mb-2">
-                <span className="text-gray-400">TELEMETRY</span>
-                <div className="animate-pulse w-2 h-2 rounded-full bg-green-500"></div>
+        <div className="fixed top-24 right-5 md:top-10 md:right-10 z-40 bg-black/80 backdrop-blur-md border border-gray-800 p-4 rounded-lg font-mono text-xs md:text-sm text-[#e10600] w-[200px] shadow-2xl shadow-red-900/10">
+            <div className="flex justify-between items-center border-b border-gray-700 pb-2 mb-3">
+                <span className="text-gray-400 font-bold tracking-widest">LIVE DATA</span>
+                <div className="flex gap-1">
+                    <div className={`w-2 h-2 rounded-full ${speed > 0 ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`}></div>
+                </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-y-3">
+            <div className="grid grid-cols-2 gap-y-4">
+                {/* Speed & Gear */}
                 <div className="flex flex-col">
-                    <span className="text-gray-500 scale-75 origin-top-left">VELOCITY</span>
-                    <span className="text-xl text-white">{speed} <span className="text-[10px] text-gray-500">KM/H</span></span>
+                    <span className="text-gray-500 text-[10px] scale-90 origin-top-left">SPEED</span>
+                    <span className="text-2xl font-black text-white tabular-nums tracking-tighter">{speed} <span className="text-[10px] text-gray-500 font-normal">KM/H</span></span>
                 </div>
 
                 <div className="flex flex-col items-end">
-                    <span className="text-gray-500 scale-75 origin-top-right">GEAR</span>
-                    <span className="text-xl text-white">{gear}</span>
+                    <span className="text-gray-500 text-[10px] scale-90 origin-top-right">GEAR</span>
+                    <span className="text-3xl font-black text-white tabular-nums bg-gray-900 px-2 rounded leading-none">{gear}</span>
                 </div>
 
+                {/* RPM Bar */}
                 <div className="col-span-2">
                     <div className="flex justify-between mb-1">
-                        <span className="text-gray-500 scale-75 origin-top-left">RPM</span>
-                        <span className="text-white">{rpm}</span>
+                        <span className="text-gray-500 text-[10px]">RPM</span>
+                        <span className="text-white text-[10px] tabular-nums">{rpm}</span>
                     </div>
-                    <div className="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden">
-                        <div
-                            className="h-full transition-all duration-75 ease-out"
-                            style={{
-                                width: `${(rpm / 15000) * 100}%`,
-                                backgroundColor: rpm > 12000 ? '#e10600' : '#ffffff' // Redline logic
-                            }}
-                        />
+                    <div className="w-full bg-gray-800 h-2 rounded-sm overflow-hidden flex">
+                        {/* Green band */}
+                        <div className="h-full bg-green-500" style={{ width: `${Math.min(33, (rpm / 15000) * 100)}%` }}></div>
+                        {/* Red band (Power) */}
+                        <div className="h-full bg-red-600" style={{ width: `${Math.max(0, Math.min(66, ((rpm - 5000) / 10000) * 100))}%` }}></div>
                     </div>
                 </div>
 
-                <div className="col-span-2 flex justify-between items-center pt-2 border-t border-gray-700 mt-1">
-                    <span className="text-gray-500">DRS</span>
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${drs === 'OPEN' ? 'bg-[#e10600] text-white' : 'bg-gray-800 text-gray-500'
+                {/* Inputs */}
+                <div className="col-span-2 grid grid-cols-2 gap-2 mt-1">
+                    <div className="flex flex-col gap-1">
+                        <span className="text-[9px] text-gray-500">THR</span>
+                        <div className="h-1 bg-gray-800 w-full rounded-full overflow-hidden">
+                            <div className="h-full bg-green-500" style={{ width: `${Math.min(100, (scrollParams.velocity * 500))}%` }}></div>
+                        </div>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                        <span className="text-[9px] text-gray-500">BRK</span>
+                        <div className="h-1 bg-gray-800 w-full rounded-full overflow-hidden">
+                            <div className="h-full bg-red-500" style={{ width: `${Math.max(0, 100 - (scrollParams.velocity * 10000))}%` }}></div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* System Status */}
+                <div className="col-span-2 flex justify-between items-center pt-2 border-t border-gray-700 mt-2">
+                    <span className="text-gray-500 text-[10px]">ERS STATUS</span>
+                    <span className="text-white text-[10px] animate-pulse">DEPLOYING</span>
+                </div>
+
+                <div className="col-span-2 flex justify-between items-center">
+                    <span className="text-gray-500 text-[10px]">DRS</span>
+                    <span className={`px-1.5 py-0.5 rounded-[2px] text-[9px] font-bold tracking-wider ${drs === 'OPEN' ? 'bg-[#e10600] text-white shadow-[0_0_10px_rgba(225,6,0,0.6)]' : 'bg-gray-800 text-gray-600'
                         }`}>
                         {drs}
                     </span>
