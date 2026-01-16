@@ -1,4 +1,4 @@
-# SF-24 Scuderia - Interactive Scroll Experience 🏎️
+# SF-24 Experience 🏎️
 
 An immersive, scroll-driven web experience showcasing the **Ferrari SF-24** Formula 1 car. This project uses a high-performance canvas sequence to visualize the car "exploding" into its technical components, accompanied by live telemetry data.
 

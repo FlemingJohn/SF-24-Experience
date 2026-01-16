@@ -6,7 +6,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        f1: ['Formula1', 'sans-serif'],
+        f1: ['Orbitron', 'sans-serif'],
       },
       colors: {
         f1: {
