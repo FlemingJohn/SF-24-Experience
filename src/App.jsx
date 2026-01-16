@@ -1,28 +1,54 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import Lenis from 'lenis';
 import F1ScrollAnimation from './components/F1ScrollAnimation';
 import Overlays from './components/Overlays';
+import TelemetryHUD from './components/TelemetryHUD';
+import InteractiveHotspots from './components/InteractiveHotspots';
 
 function App() {
     const [scrollProgress, setScrollProgress] = useState(0);
+    const [scrollVelocity, setScrollVelocity] = useState(0);
+    const lenisRef = useRef(null);
 
     useEffect(() => {
-        const handleScroll = () => {
-            const winScroll = window.pageYOffset || document.documentElement.scrollTop;
-            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            const scrolled = winScroll / height;
-            setScrollProgress(scrolled);
-        };
+        // Initialize Lenis
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            orientation: 'vertical',
+            gestureDirection: 'vertical',
+            smoothWheel: true,
+            wheelMultiplier: 1,
+            touchMultiplier: 2,
+        });
+        lenisRef.current = lenis;
 
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
+        const raf = (time) => {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        };
+        requestAnimationFrame(raf);
+
+        // Bind scroll updates
+        lenis.on('scroll', ({ scroll, limit, velocity }) => {
+            setScrollProgress(scroll / limit);
+            setScrollVelocity(velocity);
+        });
+
+        return () => {
+            lenis.destroy();
+        };
     }, []);
 
     return (
         <main className="relative bg-[#15151e]">
+            {/* Telemetry HUD */}
+            <TelemetryHUD scrollParams={{ velocity: scrollVelocity, progress: scrollProgress }} />
+
             {/* Scroll Indicator */}
             <div className="fixed top-0 left-0 w-full h-1 z-50 bg-[#38383f]">
                 <div
-                    className="h-full bg-[#e10600] transition-all duration-75"
+                    className="h-full bg-[#e10600] transition-all duration-75 ease-linear"
                     style={{ width: `${scrollProgress * 100}%` }}
                 />
             </div>
@@ -32,12 +58,13 @@ function App() {
                 <div className="sticky top-0 h-screen w-full overflow-hidden">
                     <F1ScrollAnimation progress={scrollProgress} />
                     <Overlays progress={scrollProgress} />
+                    <InteractiveHotspots progress={scrollProgress} />
                 </div>
             </section>
 
             {/* Interaction Indicator */}
-            <div className="fixed bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-bounce opacity-50">
-                <span className="text-[10px] uppercase tracking-[0.3em] font-bold">Scroll to Explore Engineering</span>
+            <div className={`fixed bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-bounce transition-opacity duration-300 ${scrollProgress > 0.1 ? 'opacity-0' : 'opacity-50'}`}>
+                <span className="text-[10px] uppercase tracking-[0.3em] font-bold text-white">Scroll to Ignite</span>
                 <div className="w-px h-10 bg-white/30" />
             </div>
 
